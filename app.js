@@ -268,20 +268,25 @@
   // Coloca as provas automaticamente na primeira vez que a agenda abre vazia.
   // A marca no navegador evita que elas voltem se você apagar tudo depois.
   const CHAVE_SEED = "agenda.seed.classroom.v1";
-  let semeando = false;
-  async function semearSeVazia() {
-    if (semeando || tarefas.length) return;
+  let semeadura = null; // roda no máximo uma vez por abertura da página
+  function semearSeVazia() {
+    if (tarefas.length) return;
     let jaFeito = false;
     try { jaFeito = localStorage.getItem(CHAVE_SEED) === "1"; } catch {}
     if (jaFeito) return;
-    semeando = true;
-    try {
-      await loja.criarVarias(SEED);
-      try { localStorage.setItem(CHAVE_SEED, "1"); } catch {}
-      tarefas = await loja.listar();
-      render();
-    } catch (e) { alertaErro(e); }
-    finally { semeando = false; }
+    semeadura ||= (async () => {
+      try {
+        // Relê do banco logo antes de inserir e só cria o que ainda não existe.
+        const atuais = await loja.listar();
+        const existentes = new Set(atuais.map((t) => `${t.titulo}|${t.data}`));
+        const faltam = atuais.length ? [] : SEED.filter((t) => !existentes.has(`${t.titulo}|${t.data}`));
+        if (faltam.length) await loja.criarVarias(faltam);
+        try { localStorage.setItem(CHAVE_SEED, "1"); } catch {}
+        tarefas = await loja.listar();
+        render();
+      } catch (e) { alertaErro(e); }
+    })();
+    return semeadura;
   }
 
   // ---------- Login (modo nuvem) ----------
