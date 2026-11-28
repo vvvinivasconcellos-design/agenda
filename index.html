@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha Agenda</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Minha Agenda</h1>
+    <div class="topo-dir">
+      <span id="modo" class="modo"></span>
+      <button id="btn-sair" class="btn-texto" hidden>Sair</button>
+    </div>
+  </header>
+
+  <!-- Login (só no modo sincronizado) -->
+  <section id="tela-login" class="cartao login" hidden>
+    <h2>Entrar</h2>
+    <form id="form-login">
+      <label>E-mail <input type="email" id="login-email" required autocomplete="email"></label>
+      <label>Senha <input type="password" id="login-senha" required minlength="6" autocomplete="current-password"></label>
+      <div class="linha">
+        <button type="submit" class="btn">Entrar</button>
+        <button type="button" id="btn-cadastrar" class="btn-sec">Criar conta</button>
+      </div>
+      <p id="login-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <section class="barra">
+      <div class="abas" role="tablist">
+        <button class="aba ativa" data-vista="lista" role="tab">Lista</button>
+        <button class="aba" data-vista="calendario" role="tab">Calendário</button>
+      </div>
+      <div class="filtros">
+        <select id="f-categoria" aria-label="Categoria">
+          <option value="">Tudo</option>
+          <option value="trabalho">Trabalho</option>
+          <option value="estudos">Estudos</option>
+        </select>
+        <select id="f-materia" aria-label="Matéria ou área"><option value="">Todas as matérias</option></select>
+        <label class="check"><input type="checkbox" id="f-concluidas"> Mostrar concluídas</label>
+      </div>
+      <button id="btn-nova" class="btn">+ Nova tarefa</button>
+    </section>
+
+    <section id="resumo" class="resumo"></section>
+    <section id="vista-lista"></section>
+    <section id="vista-calendario" hidden>
+      <div class="cal-topo">
+        <button id="cal-ant" class="btn-sec" aria-label="Mês anterior">‹</button>
+        <h2 id="cal-titulo"></h2>
+        <button id="cal-prox" class="btn-sec" aria-label="Próximo mês">›</button>
+      </div>
+      <div id="cal-grade" class="cal-grade"></div>
+    </section>
+
+    <footer class="rodape">
+      <button id="btn-exportar" class="btn-texto">Exportar backup</button>
+      <label class="btn-texto">Importar backup <input type="file" id="in-importar" accept="application/json" hidden></label>
+      <button id="btn-seed" class="btn-texto">Adicionar provas do Classroom</button>
+    </footer>
+  </main>
+
+  <!-- Formulário de tarefa -->
+  <dialog id="dlg">
+    <form id="form-tarefa" method="dialog">
+      <h2 id="dlg-titulo">Nova tarefa</h2>
+      <label>Tarefa <input id="t-titulo" required maxlength="300"></label>
+      <div class="linha">
+        <label>Categoria
+          <select id="t-categoria">
+            <option value="estudos">Estudos</option>
+            <option value="trabalho">Trabalho</option>
+          </select>
+        </label>
+        <label>Matéria / área <input id="t-materia" list="lista-materias" maxlength="80"></label>
+        <datalist id="lista-materias"></datalist>
+      </div>
+      <div class="linha">
+        <label>Data <input type="date" id="t-data"></label>
+        <label>Prioridade
+          <select id="t-prioridade">
+            <option value="alta">Alta</option>
+            <option value="media" selected>Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </label>
+      </div>
+      <label>Notas <textarea id="t-notas" rows="3" maxlength="2000"></textarea></label>
+      <div class="linha fim">
+        <button type="button" id="t-apagar" class="btn-perigo" hidden>Apagar</button>
+        <span class="espaco"></span>
+        <button type="button" id="t-cancelar" class="btn-sec">Cancelar</button>
+        <button type="submit" class="btn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
