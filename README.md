@@ -31,4 +31,4 @@ Se você já usou o modo local antes, use **Exportar backup** antes de ligar o S
 
 ## Provas do Classroom
 
-O botão **Adicionar provas do Classroom** cria as provas e entregas de 01/12 a 15/12/2026. Ele não duplica tarefas que já existem.
+Na primeira vez que a agenda abre vazia, ela já cria sozinha as provas e entregas de 01/12 a 15/12/2026.

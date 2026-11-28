@@ -55,8 +55,9 @@
   function alertaErro(e) { console.error(e); alert("Erro: " + (e?.message || e)); }
 
   async function recarregar() {
-    try { tarefas = await loja.listar(); } catch (e) { alertaErro(e); tarefas = []; }
+    try { tarefas = await loja.listar(); } catch (e) { alertaErro(e); tarefas = []; return render(); }
     render();
+    await semearSeVazia();
   }
 
   // ---------- Filtros ----------
@@ -264,12 +265,24 @@
     { data: "2026-12-15", materia: "Inglês", titulo: "Resultados finais", prioridade: "baixa" },
   ].map((t) => ({ categoria: "estudos", concluida: false, notas: null, ...t }));
 
-  $("btn-seed").addEventListener("click", async () => {
-    const existentes = new Set(tarefas.map((t) => `${t.titulo}|${t.data}`));
-    const novas = SEED.filter((t) => !existentes.has(`${t.titulo}|${t.data}`));
-    if (!novas.length) return alert("As provas do Classroom já estão na agenda.");
-    try { await loja.criarVarias(novas); await recarregar(); alert(`${novas.length} prova(s)/entrega(s) adicionada(s).`); } catch (e) { alertaErro(e); }
-  });
+  // Coloca as provas automaticamente na primeira vez que a agenda abre vazia.
+  // A marca no navegador evita que elas voltem se você apagar tudo depois.
+  const CHAVE_SEED = "agenda.seed.classroom.v1";
+  let semeando = false;
+  async function semearSeVazia() {
+    if (semeando || tarefas.length) return;
+    let jaFeito = false;
+    try { jaFeito = localStorage.getItem(CHAVE_SEED) === "1"; } catch {}
+    if (jaFeito) return;
+    semeando = true;
+    try {
+      await loja.criarVarias(SEED);
+      try { localStorage.setItem(CHAVE_SEED, "1"); } catch {}
+      tarefas = await loja.listar();
+      render();
+    } catch (e) { alertaErro(e); }
+    finally { semeando = false; }
+  }
 
   // ---------- Login (modo nuvem) ----------
   function mostrarApp(logado) {
