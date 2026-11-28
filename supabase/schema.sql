@@ -15,6 +15,10 @@ create table if not exists public.tarefas (
 
 create index if not exists tarefas_user_data_idx on public.tarefas (user_id, data);
 
+-- Só usuários logados acessam a tabela pela API (anônimos não).
+revoke all on public.tarefas from anon;
+grant select, insert, update, delete on public.tarefas to authenticated;
+
 -- Cada pessoa só enxerga e altera as próprias tarefas.
 alter table public.tarefas enable row level security;
 
