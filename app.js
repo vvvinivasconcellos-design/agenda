@@ -285,7 +285,32 @@
     const { data: { session } } = await sb.auth.getSession();
     mostrarApp(Boolean(session));
     if (session) await recarregar();
-    sb.auth.onAuthStateChange((_ev, sess) => { mostrarApp(Boolean(sess)); if (sess) recarregar(); else tarefas = []; });
+    sb.auth.onAuthStateChange((ev, sess) => {
+      if (ev === "PASSWORD_RECOVERY") {
+        $("tela-login").hidden = true; $("app").hidden = true; $("tela-nova-senha").hidden = false;
+        return;
+      }
+      if (!$("tela-nova-senha").hidden) return;
+      mostrarApp(Boolean(sess)); if (sess) recarregar(); else tarefas = [];
+    });
+
+    $("btn-esqueci").addEventListener("click", async () => {
+      const email = $("login-email").value.trim();
+      if (!email) { $("login-msg").textContent = "Digite seu e-mail acima e clique de novo em “Esqueci a senha”."; return; }
+      $("login-msg").textContent = "Enviando…";
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      $("login-msg").textContent = error ? "Erro: " + error.message : "Se o e-mail estiver cadastrado, chega um link para criar uma nova senha. Veja também o Spam.";
+    });
+
+    $("form-nova-senha").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      $("nova-senha-msg").textContent = "Salvando…";
+      const { error } = await sb.auth.updateUser({ password: $("nova-senha").value });
+      if (error) { $("nova-senha-msg").textContent = "Erro: " + error.message; return; }
+      $("tela-nova-senha").hidden = true;
+      history.replaceState(null, "", location.pathname);
+      mostrarApp(true); recarregar();
+    });
 
     $("form-login").addEventListener("submit", async (ev) => {
       ev.preventDefault();

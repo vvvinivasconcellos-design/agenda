@@ -25,7 +25,18 @@
         <button type="submit" class="btn">Entrar</button>
         <button type="button" id="btn-cadastrar" class="btn-sec">Criar conta</button>
       </div>
+      <button type="button" id="btn-esqueci" class="btn-texto">Esqueci a senha</button>
       <p id="login-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- Definir nova senha (abre pelo link do e-mail de recuperação) -->
+  <section id="tela-nova-senha" class="cartao login" hidden>
+    <h2>Nova senha</h2>
+    <form id="form-nova-senha">
+      <label>Nova senha <input type="password" id="nova-senha" required minlength="6" autocomplete="new-password"></label>
+      <button type="submit" class="btn">Salvar senha</button>
+      <p id="nova-senha-msg" class="msg"></p>
     </form>
   </section>
 
